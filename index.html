@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RESONANCE — Grand Piano</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;700&family=Playfair+Display:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #f0d080;
+      --gold-dim: rgba(201, 168, 76, 0.15);
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #181824;
+      --border: rgba(255, 255, 255, 0.07);
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Particle canvas ── */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout ── */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 2.5rem 2rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(201, 168, 76, 0.06) 0%, transparent 100%);
+    }
+
+    .logo-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .logo-divider {
+      flex: 1;
+      max-width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+
+    .logo-divider.right {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      background: linear-gradient(135deg, #c9a84c, #f0d080, #c9a84c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+
+    .byline {
+      font-size: 0.65rem;
+      color: rgba(201, 168, 76, 0.5);
+      margin-top: 0.3rem;
+      letter-spacing: 0.2em;
+    }
+
+    /* ── Controls Bar ── */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.5rem 0.85rem;
+    }
+
+    .ctrl-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold) var(--v, 70%), #2a2a3a var(--v, 70%));
+      border-radius: 2px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      background: var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(201, 168, 76, 0.5);
+      transition: transform 0.15s;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .btn {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #c9a84c, #a07830);
+      color: #0a0a0f;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: rgba(220, 60, 60, 0.15);
+      color: #e05050;
+      border: 1px solid rgba(220, 60, 60, 0.25);
+    }
+
+    .btn-danger:hover {
+      background: rgba(220, 60, 60, 0.25);
+    }
+
+    .btn-rec {
+      background: rgba(220, 60, 60, 0.9);
+      color: #fff;
+    }
+
+    .btn-rec:hover {
+      background: rgb(220, 60, 60);
+    }
+
+    .btn-rec.recording {
+      animation: recPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes recPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(220, 60, 60, 0.4)
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(220, 60, 60, 0);
+      }
+    }
+
+    .toggle-btn {
+      width: 36px;
+      height: 20px;
+      border-radius: 10px;
+      background: #2a2a3a;
+      border: 1px solid var(--border);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle-btn.on {
+      background: var(--gold);
+    }
+
+    .toggle-btn::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+
+    .toggle-btn.on::after {
+      transform: translateX(16px);
+    }
+
+    select {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.6rem;
+      cursor: pointer;
+      outline: none;
+      letter-spacing: 0.05em;
+    }
+
+    select:focus {
+      border-color: var(--gold);
+    }
+
+    /* ── Visualizer ── */
+    #visualizer-wrap {
+      position: relative;
+      height: 90px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #visualizer {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .vis-label {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: rgba(201, 168, 76, 0.35);
+      text-transform: uppercase;
+    }
+
+    /* ── Keyboard Scroll Wrapper ── */
+    .keyboard-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 0 0;
+      overflow: hidden;
+    }
+
+    .keyboard-outer {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0 1rem 1rem;
+      scroll-behavior: smooth;
+    }
+
+    .keyboard-outer::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .keyboard-outer::-webkit-scrollbar-track {
+      background: var(--surface);
+    }
+
+    .keyboard-outer::-webkit-scrollbar-thumb {
+      background: var(--gold-dim);
+      border-radius: 3px;
+    }
+
+    /* ── Piano Casing ── */
+    .piano-casing {
+      display: inline-flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #1a1208 0%, #0e0b05 100%);
+      border-radius: 12px 12px 16px 16px;
+      padding: 14px 18px 0;
+      border: 2px solid #3a2e18;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 30px 80px rgba(0, 0, 0, 0.9),
+        0 0 60px rgba(201, 168, 76, 0.04);
+      position: relative;
+    }
+
+    .piano-casing::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(180deg, rgba(255, 220, 100, 0.12), transparent);
+      border-radius: 10px 10px 0 0;
+    }
+
+    .piano-brand {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.5em;
+      color: rgba(201, 168, 76, 0.4);
+      margin-bottom: 10px;
+    }
+
+    /* ── Keys Container ── */
+    .keys-container {
+      position: relative;
+      display: flex;
+      height: 220px;
+      user-select: none;
+    }
+
+    /* ── White Keys ── */
+    .key-white {
+      position: relative;
+      width: 46px;
+      height: 200px;
+      background: linear-gradient(180deg, #fefefe 0%, #f0ece0 100%);
+      border: 1px solid #bbb;
+      border-bottom: none;
+      border-radius: 0 0 8px 8px;
+      margin-right: 1px;
+      cursor: pointer;
+      transition: background 0.05s, transform 0.05s, box-shadow 0.05s;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 10px;
+      box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+      z-index: 1;
+    }
+
+    .key-white:hover {
+      background: linear-gradient(180deg, #fff 0%, #f5f2e8 100%);
+    }
+
+    .key-white.pressed {
+      background: linear-gradient(180deg, #e8e0c8 0%, #d4c898 100%);
+      transform: translateY(3px);
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15), 0 0 20px rgba(201, 168, 76, 0.6);
+      border-color: var(--gold);
+    }
+
+    .key-white.highlighted {
+      background: linear-gradient(180deg, #ffe066 0%, #e8c040 100%);
+    }
+
+    .key-label {
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: #888;
+      letter-spacing: 0.05em;
+    }
+
+    .key-kb {
+      font-size: 0.5rem;
+      color: #bbb;
+      margin-top: 2px;
+    }
+
+    /* ── Black Keys ── */
+    .key-black {
+      position: absolute;
+      width: 30px;
+      height: 130px;
+      background: linear-gradient(180deg, #2a2a2a 0%, #0d0d0d 100%);
+      border-radius: 0 0 6px 6px;
+      cursor: pointer;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 8px;
+      box-shadow: inset 0 -4px 0 rgba(255, 255, 255, 0.05), 2px 6px 14px rgba(0, 0, 0, 0.8);
+      transition: background 0.05s, transform 0.05s, box-shadow 0.05s;
+      top: 0;
+    }
+
+    .key-black:hover {
+      background: linear-gradient(180deg, #3a3a3a 0%, #1a1a1a 100%);
+    }
+
+    .key-black.pressed {
+      background: linear-gradient(180deg, var(--gold) 0%, #7a5020 100%);
+      transform: translateY(3px);
+      box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.1), 0 0 20px rgba(201, 168, 76, 0.8);
+    }
+
+    .key-black.highlighted {
+      background: linear-gradient(180deg, #ffe066 0%, #b88020 100%);
+    }
+
+    .key-black .key-label {
+      color: #666;
+      font-size: 0.5rem;
+    }
+
+    .key-black .key-kb {
+      color: #555;
+      font-size: 0.45rem;
+    }
+
+    /* ── Piano bottom rail ── */
+    .piano-rail {
+      height: 22px;
+      background: linear-gradient(180deg, #1a1208, #0a0805);
+      border-top: 2px solid #3a2e18;
+      border-radius: 0 0 14px 14px;
+      margin: 0 -18px;
+    }
+
+    /* ── Info strip ── */
+    .info-strip {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 0.75rem 2rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .info-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.6;
+    }
+
+    /* ── Recording indicator ── */
+    #rec-indicator {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.65rem;
+      color: #e05050;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }
+
+    #rec-indicator.active {
+      display: flex;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e05050;
+      animation: recPulse 1s ease-in-out infinite;
+    }
+
+    /* ── Playback panel ── */
+    #playback-panel {
+      display: none;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    #playback-panel.visible {
+      display: flex;
+    }
+
+    .pb-label {
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .pb-time {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      min-width: 60px;
+    }
+
+    /* ── Sustain indicator ── */
+    #sustain-indicator {
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+      background: rgba(201, 168, 76, 0.1);
+      color: rgba(201, 168, 76, 0.4);
+      border: 1px solid rgba(201, 168, 76, 0.15);
+      transition: all 0.2s;
+    }
+
+    #sustain-indicator.on {
+      background: rgba(201, 168, 76, 0.25);
+      color: var(--gold);
+      border-color: rgba(201, 168, 76, 0.5);
+      box-shadow: 0 0 12px rgba(201, 168, 76, 0.2);
+    }
+
+    /* ── Bottom toolbar ── */
+    .bottom-toolbar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    /* ── Active note display ── */
+    #active-notes {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      min-height: 24px;
+      text-align: center;
+      transition: opacity 0.3s;
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* ── Scrollbar base ── */
+    .keyboard-outer {
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold-dim) var(--surface);
+    }
+
+    /* ── Popup notification ── */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surface2);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 0.7rem 1.4rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      z-index: 1000;
+      transition: transform 0.3s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="particles"></canvas>
+
+  <div class="app">
+    <!-- Header -->
+    <header>
+      <div class="logo-line">
+        <div class="logo-divider"></div>
+        <h1>RESONANCE</h1>
+        <div class="logo-divider right"></div>
+      </div>
+      <div class="subtitle">Grand Piano — 88 Keys · Web Audio Synthesis</div>
+      <div class="byline">by Tanish Sareen</div>
+    </header>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+      <!-- Volume -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Volume</span>
+        <input type="range" id="volume" min="0" max="100" value="70" style="--v:70%">
+      </div>
+
+      <!-- Reverb -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Reverb</span>
+        <input type="range" id="reverb" min="0" max="100" value="35" style="--v:35%">
+      </div>
+
+      <!-- Bass Boost -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Bass</span>
+        <input type="range" id="bass" min="0" max="20" value="6" style="--v:30%">
+      </div>
+
+      <!-- Tone -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Tone</span>
+        <select id="tone">
+          <option value="grand">Grand Piano</option>
+          <option value="electric">Electric Piano</option>
+          <option value="honky">Honky Tonk</option>
+          <option value="organ">Pipe Organ</option>
+          <option value="crystal">Crystal</option>
+          <option value="synth">Synth Lead</option>
+        </select>
+      </div>
+
+      <!-- Octave Shift -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Octave</span>
+        <button class="btn btn-ghost" id="oct-down">−</button>
+        <span id="oct-display" style="font-size:0.75rem;color:var(--gold);width:20px;text-align:center;">0</span>
+        <button class="btn btn-ghost" id="oct-up">+</button>
+      </div>
+
+      <!-- Sustain Pedal -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Sustain</span>
+        <div class="toggle-btn" id="sustain-toggle"></div>
+        <span id="sustain-indicator">OFF</span>
+      </div>
+
+      <!-- Recording -->
+      <div class="ctrl-group">
+        <div id="rec-indicator">
+          <div class="rec-dot"></div>REC
+        </div>
+        <button class="btn btn-rec" id="rec-btn">⏺ Record</button>
+      </div>
+    </div>
+
+    <!-- Visualizer -->
+    <div id="visualizer-wrap">
+      <canvas id="visualizer"></canvas>
+      <div class="vis-label">Audio Spectrum</div>
+    </div>
+
+    <!-- Keyboard Section -->
+    <div class="keyboard-section">
+      <div id="active-notes">&nbsp;</div>
+      <div style="height:0.75rem"></div>
+
+      <div class="keyboard-outer" id="keyboard-outer">
+        <div class="piano-casing">
+          <div class="piano-brand">RESONANCE · GRAND</div>
+          <div class="keys-container" id="keys-container"></div>
+          <div class="piano-rail"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom toolbar -->
+    <div class="bottom-toolbar">
+      <div id="playback-panel">
+        <span class="pb-label">Recording</span>
+        <span class="pb-time" id="pb-time">0:00</span>
+        <button class="btn btn-gold" id="play-btn">▶ Play</button>
+        <button class="btn btn-ghost" id="download-btn">↓ Download MIDI</button>
+        <button class="btn btn-danger" id="clear-btn">✕ Clear</button>
+      </div>
+
+      <div class="info-strip">
+        <div class="info-item">
+          <div class="info-dot"></div>Mouse click to play
+        </div>
+        <div class="info-item">
+          <div class="info-dot"></div>Keyboard: A–L + W/E/T/Y/U for upper octave
+        </div>
+        <div class="info-item">
+          <div class="info-dot"></div>Space = Sustain Pedal
+        </div>
+        <div class="info-item">
+          <div class="info-dot"></div>Z/X = Octave Down/Up
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ═══════════════════════════════════════════
+       PIANO ENGINE
+    ═══════════════════════════════════════════ */
+
+    let audioCtx = null;
+    let masterGain, reverbGain, dryGain, bassFilter, convolverNode, analyser;
+    let sustainOn = false;
+    let octaveShift = 0;
+    let isRecording = false;
+    let recordStart = null;
+    let recordedNotes = [];
+    let activeOscillators = {};   // keyId → {nodes}
+    let sustainedKeys = new Set();
+    let pressedKeys = new Set();
+    let recTimer = null;
+    let playbackTimeout = null;
+
+    function initAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.7;
+
+      bassFilter = audioCtx.createBiquadFilter();
+      bassFilter.type = 'lowshelf';
+      bassFilter.frequency.value = 200;
+      bassFilter.gain.value = 6;
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+
+      // Reverb
+      convolverNode = audioCtx.createConvolver();
+      buildReverb(2.5);
+      reverbGain = audioCtx.createGain();
+      reverbGain.gain.value = 0.35;
+      dryGain = audioCtx.createGain();
+      dryGain.gain.value = 1;
+
+      masterGain.connect(bassFilter);
+      bassFilter.connect(dryGain);
+      bassFilter.connect(convolverNode);
+      convolverNode.connect(reverbGain);
+      dryGain.connect(analyser);
+      reverbGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+    }
+
+    function buildReverb(duration) {
+      if (!audioCtx) return;
+      const sampleRate = audioCtx.sampleRate;
+      const len = sampleRate * duration;
+      const buf = audioCtx.createBuffer(2, len, sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+        }
+      }
+      convolverNode.buffer = buf;
+    }
+
+    /* ── Tone presets ── */
+    // Each preset drives the synthesis strategy in playNote()
+    const TONES = {
+      grand: { mode: 'grand', attack: 0.002, decay1: 0.5, decay2: 4.0, release: 1.8, B: 0.00015 },
+      electric: { mode: 'electric', attack: 0.004, decay1: 0.1, decay2: 1.2, release: 0.7, B: 0 },
+      honky: { mode: 'honky', attack: 0.003, decay1: 0.3, decay2: 1.8, release: 0.5, B: 0.0002 },
+      organ: { mode: 'organ', attack: 0.015, decay1: 0, decay2: 99, release: 0.04, B: 0 },
+      crystal: { mode: 'crystal', attack: 0.001, decay1: 0.2, decay2: 3.0, release: 2.5, B: 0 },
+      synth: { mode: 'synth', attack: 0.025, decay1: 0.05, decay2: 99, release: 0.12, B: 0 },
+    };
+
+    let currentTone = 'grand';
+
+    /* ── 88-Key note data (A0 to C8) ── */
+    function buildNoteList() {
+      const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const keys = [];
+      // A0 = midi 21, C8 = midi 108
+      for (let midi = 21; midi <= 108; midi++) {
+        const octave = Math.floor((midi - 12) / 12);
+        const noteIdx = (midi - 12) % 12; // but offset for C
+        const noteOctave = Math.floor((midi) / 12) - 1;
+        const noteNameIdx = midi % 12;
+        const name = noteNames[noteNameIdx];
+        const freq = 440 * Math.pow(2, (midi - 69) / 12);
+        keys.push({ midi, name, octave: noteOctave, freq, isBlack: name.includes('#') });
+      }
+      return keys;
+    }
+
+    const ALL_NOTES = buildNoteList();
+
+    /* ── Keyboard mapping (middle octave C4=midi60) ── */
+    const KB_MAP = {
+      'KeyA': 60, 'KeyW': 61, 'KeyS': 62, 'KeyE': 63, 'KeyD': 64,
+      'KeyF': 65, 'KeyT': 66, 'KeyG': 67, 'KeyY': 68, 'KeyH': 69,
+      'KeyU': 70, 'KeyJ': 71, 'KeyK': 72, 'KeyO': 73, 'KeyL': 74,
+      'KeyP': 75, 'Semicolon': 76,
+      // lower
+      'KeyZ': 48, 'KeyX': 50, 'KeyC': 52, 'KeyV': 53, 'KeyB': 55,
+      'KeyN': 57, 'KeyM': 59,
+    };
+    const KB_REVERSE = {};
+    Object.entries(KB_MAP).forEach(([k, v]) => KB_REVERSE[v] = k);
+
+    /* ══════════════════════════════════════════
+       PHYSICS-BASED SYNTHESIS
+       ─ Inharmonic partials (string stiffness)
+       ─ Hammer noise burst
+       ─ Brightness LPF envelope
+       ─ Dual-stage exponential decay
+       ─ Stereo panning by note position
+    ══════════════════════════════════════════ */
+
+    // Inharmonic frequency for partial n: fn = n*f0 * sqrt(1 + B*n²)
+    function inharmonicFreq(f0, n, B) {
+      return n * f0 * Math.sqrt(1 + B * n * n);
+    }
+
+    function playNote(midi, velocity = 0.8) {
+      initAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const shiftedMidi = midi + octaveShift * 12;
+      const note = ALL_NOTES.find(n => n.midi === shiftedMidi);
+      if (!note) return;
+
+      stopNote(midi, true);
+
+      const tone = TONES[currentTone];
+      const now = audioCtx.currentTime;
+      const f0 = note.freq;
+      const B = tone.B;
+
+      // ── Stereo panning: spread notes across the stereo field ──
+      const panner = audioCtx.createStereoPanner();
+      panner.pan.value = ((note.midi - 64) / 44) * 0.55; // -0.55 (left) → +0.55 (right)
+      panner.connect(masterGain);
+
+      // ── Brightness LPF: starts open on attack, closes on decay ──
+      const lpf = audioCtx.createBiquadFilter();
+      lpf.type = 'lowpass';
+      lpf.Q.value = 0.8;
+      lpf.connect(panner);
+
+      // ── Main amplitude envelope ──
+      const gainNode = audioCtx.createGain();
+      gainNode.connect(lpf);
+
+      const oscs = [];
+      const nodes = [gainNode, lpf, panner];
+
+      // ════════════════════════════
+      //  MODE: GRAND PIANO
+      // ════════════════════════════
+      if (tone.mode === 'grand') {
+        // Inharmonic partial series with amplitude roll-off
+        const partials = [
+          [1, 1.0],
+          [2, 0.45],
+          [3, 0.22],
+          [4, 0.12],
+          [5, 0.07],
+          [6, 0.04],
+          [7, 0.025],
+          [8, 0.012],
+        ];
+        partials.forEach(([n, amp]) => {
+          const freq = inharmonicFreq(f0, n, B);
+          if (freq > 20000) return; // skip ultrasonic
+          const osc = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          og.gain.setValueAtTime(amp * velocity, now);
+          osc.connect(og);
+          og.connect(gainNode);
+          osc.start(now);
+          oscs.push(osc);
+          nodes.push(og);
+        });
+
+        // Hammer noise burst (bandpass filtered white noise, very short)
+        const bufLen = audioCtx.sampleRate * 0.08;
+        const noiseBuf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const nd = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) nd[i] = Math.random() * 2 - 1;
+        const noiseSource = audioCtx.createBufferSource();
+        noiseSource.buffer = noiseBuf;
+        const noiseBP = audioCtx.createBiquadFilter();
+        noiseBP.type = 'bandpass';
+        noiseBP.frequency.value = Math.min(f0 * 8, 8000);
+        noiseBP.Q.value = 0.6;
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(velocity * 0.18, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        noiseSource.connect(noiseBP);
+        noiseBP.connect(noiseGain);
+        noiseGain.connect(gainNode);
+        noiseSource.start(now);
+        noiseSource.stop(now + 0.09);
+        nodes.push(noiseBP, noiseGain);
+
+        // Brightness envelope: start very open, close over decay
+        const brightStart = Math.min(f0 * 18, 18000);
+        const brightEnd = Math.min(f0 * 4, 5000);
+        lpf.frequency.setValueAtTime(brightStart, now);
+        lpf.frequency.exponentialRampToValueAtTime(brightEnd, now + tone.decay1 + 0.8);
+
+        // Dual-stage amplitude decay (fast initial drop, slow tail)
+        gainNode.gain.setValueAtTime(0, now);
+        gainNode.gain.linearRampToValueAtTime(velocity * 0.85, now + tone.attack);
+        gainNode.gain.exponentialRampToValueAtTime(velocity * 0.55, now + tone.attack + tone.decay1);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + tone.attack + tone.decay1 + tone.decay2);
+
+        // ════════════════════════════
+        //  MODE: ELECTRIC PIANO (Rhodes-style)
+        // ════════════════════════════
+      } else if (tone.mode === 'electric') {
+        // Tine model: sine fundamental + modulated 2nd harmonic
+        const modOsc = audioCtx.createOscillator();
+        modOsc.frequency.value = f0;
+        modOsc.type = 'sine';
+        const modGain = audioCtx.createGain();
+        modGain.gain.setValueAtTime(velocity * f0 * 0.6, now);
+        modGain.gain.exponentialRampToValueAtTime(0.1, now + 0.5);
+        modOsc.connect(modGain);
+
+        const carOsc = audioCtx.createOscillator();
+        carOsc.type = 'sine';
+        carOsc.frequency.setValueAtTime(f0, now);
+        modGain.connect(carOsc.frequency); // FM!
+        const carGain = audioCtx.createGain();
+        carGain.gain.value = velocity;
+        carOsc.connect(carGain);
+        carGain.connect(gainNode);
+
+        // 2nd tine
+        const tine2 = audioCtx.createOscillator();
+        tine2.type = 'sine';
+        tine2.frequency.value = f0 * 2.756; // slightly inharmonic bell-like
+        const tg2 = audioCtx.createGain();
+        tg2.gain.setValueAtTime(velocity * 0.08, now);
+        tg2.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+        tine2.connect(tg2); tg2.connect(gainNode);
+
+        modOsc.start(now); carOsc.start(now); tine2.start(now);
+        oscs.push(modOsc, carOsc, tine2);
+        nodes.push(modGain, carGain, tg2);
+
+        lpf.frequency.setValueAtTime(6000, now);
+        gainNode.gain.setValueAtTime(0, now);
+        gainNode.gain.linearRampToValueAtTime(velocity * 0.9, now + tone.attack);
+        gainNode.gain.exponentialRampToValueAtTime(velocity * 0.4, now + tone.attack + tone.decay1);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + tone.attack + tone.decay1 + tone.decay2);
+
+        // ════════════════════════════
+        //  MODE: HONKY TONK (detuned dual)
+        // ════════════════════════════
+      } else if (tone.mode === 'honky') {
+        [[1, 0, -3], [1, 0, +4], [2, 0.45, 0], [3, 0.2, 0], [4, 0.1, +2]].forEach(([n, amp, centOffset]) => {
+          const detune = centOffset;
+          const baseAmp = n === 1 ? velocity * 0.8 : velocity * amp;
+          const osc = audioCtx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.value = inharmonicFreq(f0, n, 0.0001);
+          osc.detune.value = detune;
+          const og = audioCtx.createGain();
+          og.gain.value = baseAmp;
+          osc.connect(og); og.connect(gainNode);
+          osc.start(now); oscs.push(osc); nodes.push(og);
+        });
+        lpf.frequency.setValueAtTime(4000, now);
+        gainNode.gain.setValueAtTime(0, now);
+        gainNode.gain.linearRampToValueAtTime(velocity * 0.8, now + tone.attack);
+        gainNode.gain.exponentialRampToValueAtTime(velocity * 0.35, now + tone.attack + tone.decay1);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + tone.attack + tone.decay1 + tone.decay2);
+
+        // ════════════════════════════
+        //  MODE: PIPE ORGAN (additive sine, full sustain)
+        // ════════════════════════════
+      } else if (tone.mode === 'organ') {
+        [[1, 1.0], [2, 0.85], [3, 0.55], [4, 0.35], [5, 0.2], [6, 0.12], [8, 0.06]].forEach(([n, amp]) => {
+          const osc = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f0 * n;
+          og.gain.value = amp * velocity * 0.25;
+          osc.connect(og); og.connect(gainNode);
+          osc.start(now); oscs.push(osc); nodes.push(og);
+        });
+        lpf.frequency.value = 8000;
+        gainNode.gain.setValueAtTime(0, now);
+        gainNode.gain.linearRampToValueAtTime(velocity * 0.8, now + tone.attack);
+        // organ: no decay, full sustain
+
+        // ════════════════════════════
+        //  MODE: CRYSTAL (bell-like inharmonic)
+        // ════════════════════════════
+      } else if (tone.mode === 'crystal') {
+        [[1, 1.0], [2.756, 0.4], [5.404, 0.15], [8.933, 0.07], [13.35, 0.03]].forEach(([ratio, amp]) => {
+          const osc = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f0 * ratio;
+          og.gain.setValueAtTime(amp * velocity, now);
+          og.gain.exponentialRampToValueAtTime(0.0001, now + tone.decay2 * (1 / ratio) + 0.2);
+          osc.connect(og); og.connect(gainNode);
+          osc.start(now); oscs.push(osc); nodes.push(og);
+        });
+        lpf.frequency.setValueAtTime(14000, now);
+        lpf.frequency.exponentialRampToValueAtTime(3000, now + 2);
+        gainNode.gain.setValueAtTime(0, now);
+        gainNode.gain.linearRampToValueAtTime(velocity, now + tone.attack);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + tone.decay2 + 0.5);
+
+        // ════════════════════════════
+        //  MODE: SYNTH LEAD
+        // ════════════════════════════
+      } else if (tone.mode === 'synth') {
+        [1, 2, 3].forEach((n, i) => {
+          const osc = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          osc.type = i === 0 ? 'sawtooth' : 'square';
+          osc.frequency.value = f0 * n;
+          osc.detune.value = [0, -5, +7][i];
+          og.gain.value = [velocity * 0.7, velocity * 0.2, velocity * 0.08][i];
+          osc.connect(og); og.connect(gainNode);
+          osc.start(now); oscs.push(osc); nodes.push(og);
+        });
+        lpf.frequency.setValueAtTime(500 + velocity * 3000, now);
+        lpf.frequency.exponentialRampToValueAtTime(2000, now + 0.15);
+        lpf.Q.value = 4;
+        gainNode.gain.setValueAtTime(0, now);
+        gainNode.gain.linearRampToValueAtTime(velocity * 0.9, now + tone.attack);
+        // full sustain for synth
+      }
+
+      activeOscillators[midi] = { oscs, gainNode, lpf, panner, nodes, noteData: note, tone, startTime: now };
+
+      // Visual
+      const el = document.getElementById(`key-${midi}`);
+      if (el) el.classList.add('pressed');
+      updateActiveNotes(note.name + note.octave, true);
+
+      if (isRecording) {
+        recordedNotes.push({ midi, time: Date.now() - recordStart, vel: velocity, type: 'on' });
+      }
+    }
+
+    function stopNote(midi, immediate = false) {
+      if (sustainOn && !immediate) {
+        sustainedKeys.add(midi);
+        return;
+      }
+      const active = activeOscillators[midi];
+      if (!active) return;
+      const { gainNode, oscs, tone } = active;
+      const now = audioCtx.currentTime;
+      const rel = tone ? tone.release : 1.0;
+
+      gainNode.gain.cancelScheduledValues(now);
+      const cur = gainNode.gain.value || 0.001;
+      gainNode.gain.setValueAtTime(Math.max(cur, 0.0001), now);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, now + rel);
+
+      oscs.forEach(o => { try { o.stop(now + rel + 0.05); } catch (_) { } });
+      delete activeOscillators[midi];
+
+      const el = document.getElementById(`key-${midi}`);
+      if (el) el.classList.remove('pressed');
+
+      if (isRecording) {
+        recordedNotes.push({ midi, time: Date.now() - recordStart, type: 'off' });
+      }
+    }
+
+    function releaseSustainedKeys() {
+      sustainedKeys.forEach(midi => stopNote(midi, true));
+      sustainedKeys.clear();
+    }
+
+    function updateActiveNotes(noteStr, add) {
+      const el = document.getElementById('active-notes');
+      if (!el) return;
+      if (add) {
+        el.textContent = noteStr;
+        el.style.opacity = '1';
+      }
+    }
+
+    /* ═══════════════════════════════════════════
+       BUILD KEYBOARD
+    ═══════════════════════════════════════════ */
+    function buildKeyboard() {
+      const container = document.getElementById('keys-container');
+      container.innerHTML = '';
+
+      // Calculate total width from white keys
+      const whiteNotes = ALL_NOTES.filter(n => !n.isBlack);
+      const totalWidth = whiteNotes.length * 47; // 46px + 1px gap
+      container.style.width = totalWidth + 'px';
+
+      let whiteX = 0;
+      const whitePositions = {}; // midi → x
+
+      // First pass: render white keys
+      ALL_NOTES.forEach(note => {
+        if (note.isBlack) return;
+        const el = document.createElement('div');
+        el.className = 'key-white';
+        el.id = `key-${note.midi}`;
+        el.style.position = 'absolute';
+        el.style.left = whiteX + 'px';
+
+        const kb = KB_REVERSE[note.midi];
+        el.innerHTML = `<span class="key-label">${note.name}${note.octave}</span>${kb ? `<span class="key-kb">${kb.replace('Key', '').replace('Digit', '')}</span>` : ''}`;
+
+        bindKeyEvents(el, note.midi);
+        container.appendChild(el);
+        whitePositions[note.midi] = whiteX;
+        whiteX += 47;
+      });
+
+      // Second pass: render black keys
+      // Black key positions relative to white keys
+      // C# is between C and D, D# between D and E, etc.
+      ALL_NOTES.forEach(note => {
+        if (!note.isBlack) return;
+        const el = document.createElement('div');
+        el.className = 'key-black';
+        el.id = `key-${note.midi}`;
+
+        const kb = KB_REVERSE[note.midi];
+        el.innerHTML = `<span class="key-label">${note.name}</span>${kb ? `<span class="key-kb">${kb.replace('Key', '').replace('Digit', '')}</span>` : ''}`;
+
+        // Find the white key to the left (the natural note one semitone below)
+        const leftWhiteMidi = note.midi - 1;
+        const leftX = whitePositions[leftWhiteMidi];
+        if (leftX !== undefined) {
+          el.style.left = (leftX + 47 - 16) + 'px'; // centered on gap
+        }
+
+        bindKeyEvents(el, note.midi);
+        container.appendChild(el);
+      });
+
+      // center scroll to middle C
+      setTimeout(() => {
+        const outer = document.getElementById('keyboard-outer');
+        const middleC = document.getElementById('key-60');
+        if (middleC && outer) {
+          const rect = outer.getBoundingClientRect();
+          const keyLeft = parseInt(middleC.style.left);
+          outer.scrollLeft = keyLeft - rect.width / 2 + 23;
+        }
+      }, 100);
+    }
+
+    function bindKeyEvents(el, midi) {
+      el.addEventListener('mousedown', e => { e.preventDefault(); pressedKeys.add(midi); playNote(midi); });
+      el.addEventListener('mouseup', () => { pressedKeys.delete(midi); if (!sustainOn) stopNote(midi); });
+      el.addEventListener('mouseleave', () => { if (pressedKeys.has(midi)) { pressedKeys.delete(midi); if (!sustainOn) stopNote(midi); } });
+      el.addEventListener('touchstart', e => { e.preventDefault(); pressedKeys.add(midi); playNote(midi); }, { passive: false });
+      el.addEventListener('touchend', e => { e.preventDefault(); pressedKeys.delete(midi); if (!sustainOn) stopNote(midi); }, { passive: false });
+    }
+
+    /* ═══════════════════════════════════════════
+       KEYBOARD INPUT
+    ═══════════════════════════════════════════ */
+    const kbDown = new Set();
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT') return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setSustain(true);
+        return;
+      }
+      if (e.code === 'KeyZ' && e.shiftKey) { changeOctave(-1); return; }
+      if (e.code === 'KeyX' && e.shiftKey) { changeOctave(1); return; }
+
+      if (KB_MAP[e.code] && !kbDown.has(e.code)) {
+        kbDown.add(e.code);
+        playNote(KB_MAP[e.code]);
+      }
+    });
+
+    document.addEventListener('keyup', e => {
+      if (e.code === 'Space') { setSustain(false); return; }
+      if (KB_MAP[e.code]) {
+        kbDown.delete(e.code);
+        stopNote(KB_MAP[e.code]);
+      }
+    });
+
+    /* ═══════════════════════════════════════════
+       SUSTAIN
+    ═══════════════════════════════════════════ */
+    function setSustain(on) {
+      sustainOn = on;
+      const toggle = document.getElementById('sustain-toggle');
+      const ind = document.getElementById('sustain-indicator');
+      if (on) {
+        toggle.classList.add('on');
+        ind.classList.add('on');
+        ind.textContent = 'ON';
+      } else {
+        toggle.classList.remove('on');
+        ind.classList.remove('on');
+        ind.textContent = 'OFF';
+        releaseSustainedKeys();
+      }
+    }
+
+    document.getElementById('sustain-toggle').addEventListener('click', () => setSustain(!sustainOn));
+
+    /* ═══════════════════════════════════════════
+       CONTROLS
+    ═══════════════════════════════════════════ */
+    function updateSlider(el) {
+      const pct = ((el.value - el.min) / (el.max - el.min) * 100).toFixed(1) + '%';
+      el.style.setProperty('--v', pct);
+    }
+
+    document.getElementById('volume').addEventListener('input', function () {
+      updateSlider(this);
+      if (masterGain) masterGain.gain.value = this.value / 100;
+    });
+
+    document.getElementById('reverb').addEventListener('input', function () {
+      updateSlider(this);
+      if (reverbGain) {
+        reverbGain.gain.value = this.value / 100;
+        dryGain.gain.value = 1 - (this.value / 100) * 0.5;
+      }
+    });
+
+    document.getElementById('bass').addEventListener('input', function () {
+      updateSlider(this);
+      if (bassFilter) bassFilter.gain.value = parseFloat(this.value);
+    });
+
+    document.getElementById('tone').addEventListener('change', function () {
+      currentTone = this.value;
+      showToast('Tone: ' + this.options[this.selectedIndex].text);
+    });
+
+    function changeOctave(dir) {
+      octaveShift = Math.max(-3, Math.min(3, octaveShift + dir));
+      document.getElementById('oct-display').textContent = octaveShift > 0 ? '+' + octaveShift : octaveShift;
+      showToast('Octave shift: ' + (octaveShift >= 0 ? '+' : '') + octaveShift);
+    }
+    document.getElementById('oct-up').addEventListener('click', () => changeOctave(1));
+    document.getElementById('oct-down').addEventListener('click', () => changeOctave(-1));
+
+    /* ═══════════════════════════════════════════
+       RECORDING
+    ═══════════════════════════════════════════ */
+    document.getElementById('rec-btn').addEventListener('click', () => {
+      if (!isRecording) {
+        initAudio();
+        isRecording = true;
+        recordStart = Date.now();
+        recordedNotes = [];
+        document.getElementById('rec-btn').textContent = '⏹ Stop';
+        document.getElementById('rec-btn').className = 'btn btn-danger';
+        document.getElementById('rec-indicator').classList.add('active');
+        // timer
+        recTimer = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - recordStart) / 1000);
+          document.getElementById('pb-time').textContent = Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0');
+        }, 500);
+      } else {
+        isRecording = false;
+        clearInterval(recTimer);
+        document.getElementById('rec-btn').textContent = '⏺ Record';
+        document.getElementById('rec-btn').className = 'btn btn-rec';
+        document.getElementById('rec-indicator').classList.remove('active');
+        if (recordedNotes.length > 0) {
+          document.getElementById('playback-panel').classList.add('visible');
+          showToast('Recording saved! ' + recordedNotes.filter(n => n.type === 'on').length + ' notes');
+        }
+      }
+    });
+
+    document.getElementById('play-btn').addEventListener('click', () => {
+      if (recordedNotes.length === 0) return;
+      showToast('Playing back...');
+      const onNotes = recordedNotes.filter(n => n.type === 'on');
+      onNotes.forEach(note => {
+        setTimeout(() => playNote(note.midi, note.vel), note.time);
+      });
+      const offNotes = recordedNotes.filter(n => n.type === 'off');
+      offNotes.forEach(note => {
+        setTimeout(() => stopNote(note.midi), note.time);
+      });
+    });
+
+    document.getElementById('clear-btn').addEventListener('click', () => {
+      recordedNotes = [];
+      document.getElementById('playback-panel').classList.remove('visible');
+      document.getElementById('pb-time').textContent = '0:00';
+      showToast('Recording cleared');
+    });
+
+    document.getElementById('download-btn').addEventListener('click', downloadMIDI);
+
+    function downloadMIDI() {
+      // Build a minimal MIDI file
+      const onNotes = recordedNotes.filter(n => n.type === 'on');
+      if (onNotes.length === 0) { showToast('Nothing recorded!'); return; }
+
+      // Minimal MIDI type 0
+      const tempo = 500000; // 120 BPM
+      const ticksPerBeat = 480;
+
+      function varLen(v) {
+        const bytes = [];
+        bytes.unshift(v & 0x7f);
+        v >>= 7;
+        while (v > 0) { bytes.unshift((v & 0x7f) | 0x80); v >>= 7; }
+        return bytes;
+      }
+
+      const events = [];
+      recordedNotes.forEach(n => {
+        const tick = Math.round((n.time / 1000) * (ticksPerBeat * 2));
+        if (n.type === 'on') events.push({ tick, data: [0x90, n.midi, Math.round((n.vel || 0.8) * 127)] });
+        if (n.type === 'off') events.push({ tick, data: [0x80, n.midi, 0] });
+      });
+      events.sort((a, b) => a.tick - b.tick);
+
+      const trackBytes = [];
+      let lastTick = 0;
+      events.forEach(ev => {
+        const delta = ev.tick - lastTick;
+        lastTick = ev.tick;
+        varLen(delta).forEach(b => trackBytes.push(b));
+        ev.data.forEach(b => trackBytes.push(b));
+      });
+      // End of track
+      [0x00, 0xFF, 0x2F, 0x00].forEach(b => trackBytes.push(b));
+
+      function int32(v) { return [(v >> 24) & 0xff, (v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff]; }
+      function int16(v) { return [(v >> 8) & 0xff, v & 0xff]; }
+
+      const header = [
+        0x4D, 0x54, 0x68, 0x64, ...int32(6),
+        ...int16(0), ...int16(1), ...int16(ticksPerBeat)
+      ];
+      const trackHeader = [0x4D, 0x54, 0x72, 0x6B, ...int32(trackBytes.length)];
+      const all = [...header, ...trackHeader, ...trackBytes];
+
+      const blob = new Blob([new Uint8Array(all)], { type: 'audio/midi' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'resonance-recording.mid';
+      a.click();
+      showToast('MIDI file downloaded!');
+    }
+
+    /* ═══════════════════════════════════════════
+       VISUALIZER
+    ═══════════════════════════════════════════ */
+    const visCanvas = document.getElementById('visualizer');
+    const visCtx = visCanvas.getContext('2d');
+
+    function resizeVis() {
+      visCanvas.width = visCanvas.offsetWidth;
+      visCanvas.height = visCanvas.offsetHeight;
+    }
+    window.addEventListener('resize', resizeVis);
+    resizeVis();
+
+    function drawVisualizer() {
+      requestAnimationFrame(drawVisualizer);
+      if (!analyser) {
+        // idle animation
+        const w = visCanvas.width, h = visCanvas.height;
+        visCtx.clearRect(0, 0, w, h);
+        const t = Date.now() / 1000;
+        visCtx.strokeStyle = 'rgba(201,168,76,0.15)';
+        visCtx.lineWidth = 1.5;
+        visCtx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const y = h / 2 + Math.sin(x / 40 + t) * 4 + Math.sin(x / 80 - t * 1.3) * 2;
+          x === 0 ? visCtx.moveTo(x, y) : visCtx.lineTo(x, y);
+        }
+        visCtx.stroke();
+        return;
+      }
+
+      const bufLen = analyser.frequencyBinCount;
+      const dataArr = new Uint8Array(bufLen);
+      analyser.getByteFrequencyData(dataArr);
+
+      const w = visCanvas.width, h = visCanvas.height;
+      visCtx.clearRect(0, 0, w, h);
+
+      const barW = w / bufLen * 2.5;
+      let x = 0;
+
+      for (let i = 0; i < bufLen; i++) {
+        const barH = (dataArr[i] / 255) * h * 0.9;
+        const hue = 40 + (i / bufLen) * 20;
+        const alpha = 0.6 + (dataArr[i] / 255) * 0.4;
+        visCtx.fillStyle = `hsla(${hue}, 80%, 60%, ${alpha})`;
+        visCtx.fillRect(x, h - barH, barW - 1, barH);
+        x += barW;
+        if (x > w) break;
+      }
+
+      // Waveform overlay
+      const waveArr = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(waveArr);
+      visCtx.strokeStyle = 'rgba(255,220,100,0.5)';
+      visCtx.lineWidth = 1.5;
+      visCtx.beginPath();
+      const sw = w / waveArr.length;
+      for (let i = 0; i < waveArr.length; i++) {
+        const v = waveArr[i] / 128;
+        const y = (v * h) / 2;
+        i === 0 ? visCtx.moveTo(i * sw, y) : visCtx.lineTo(i * sw, y);
+      }
+      visCtx.stroke();
+    }
+    drawVisualizer();
+
+    /* ═══════════════════════════════════════════
+       PARTICLES
+    ═══════════════════════════════════════════ */
+    const pc = document.getElementById('particles');
+    const pctx = pc.getContext('2d');
+    function resizePC() { pc.width = innerWidth; pc.height = innerHeight; }
+    window.addEventListener('resize', resizePC);
+    resizePC();
+
+    const particles = Array.from({ length: 60 }, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: Math.random() * 1.5 + 0.3,
+      vx: (Math.random() - 0.5) * 0.2,
+      vy: (Math.random() - 0.5) * 0.2,
+      alpha: Math.random() * 0.4 + 0.05,
+    }));
+
+    function animParticles() {
+      requestAnimationFrame(animParticles);
+      pctx.clearRect(0, 0, pc.width, pc.height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = pc.width;
+        if (p.x > pc.width) p.x = 0;
+        if (p.y < 0) p.y = pc.height;
+        if (p.y > pc.height) p.y = 0;
+        pctx.beginPath();
+        pctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pctx.fillStyle = `rgba(201,168,76,${p.alpha})`;
+        pctx.fill();
+      });
+    }
+    animParticles();
+
+    /* ═══════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════ */
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    /* ═══════════════════════════════════════════
+       INIT
+    ═══════════════════════════════════════════ */
+    buildKeyboard();
+  </script>
+</body>
+
+</html>
