@@ -3,7 +3,7 @@
 > A stunning, physics-based 88-key piano synthesizer built entirely in the browser.  
 > **No dependencies. No frameworks. Just HTML, CSS & the Web Audio API.**
 
-![RESONANCE Piano](./assets/screenshot.png)
+https://tanish-sareen.github.io/resonance-piano/ open here 
 
 ---
 
